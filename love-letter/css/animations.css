@@ -1,0 +1,186 @@
+/* ==========================================================================
+   animations.css — all motion lives here (Phase 4)
+   --------------------------------------------------------------------------
+   Everything below moves with CSS transforms and opacity only (cheap for the
+   browser), and every loop is slow and gentle. Timings that matter to the
+   JavaScript are mirrored from js/config.js as --duration-* in style.css.
+
+   Contents
+     1. Button feedback
+     2. Bouquet sway
+     3. Ribbons
+     4. Floating petals
+     5. Envelope: hover, shake, seal, flap, letter
+     6. Reduced motion
+   (Scene transitions are done by js/scenes.js, the string movement by
+    js/decor.js, and the particle hearts by js/particles.js.)
+   ========================================================================== */
+
+/* ---- 1. Button feedback --------------------------------------------------- */
+.button,
+.field__toggle {
+  transition: background-color 200ms var(--ease-gentle), border-color 200ms var(--ease-gentle),
+              color 200ms var(--ease-gentle), transform 200ms var(--ease-gentle);
+}
+@media (hover: hover) {
+  .button--primary:hover { background-color: #5a332e; }
+  .button--chip:hover    { background-color: var(--color-parchment-light); }
+  .button--secondary:hover { background-color: rgba(58, 38, 32, 0.08); }
+  .button--text:hover    { color: var(--color-cream); }
+}
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button:disabled { opacity: 0.6; }
+
+/* ---- 2. Bouquet sway ------------------------------------------------------ */
+/* Every spray, rose and leaf swings about the point where the stems meet, each
+   with its own length, start time and size of swing (set in the markup by
+   tools/generate-art.js through --sd, --sl and --sa), so nothing moves in step. */
+.decor-set__bouquet .sway {
+  transform-origin: 262px 380px;
+  animation: sway var(--sd, 8s) ease-in-out var(--sl, 0s) infinite;
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(calc(var(--sa) * -0.55)); }
+  38%      { transform: rotate(var(--sa)); }
+  72%      { transform: rotate(calc(var(--sa) * -0.2)); }
+}
+.decor-set__bouquet .ribbon-tails {
+  transform-origin: 262px 484px;
+  animation: ribbon-tails 7.5s ease-in-out infinite;
+}
+@keyframes ribbon-tails {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50%      { transform: rotate(1.6deg); }
+}
+
+/* ---- 3. Ribbons ------------------------------------------------------------ */
+/* Pinned at the off-screen end, the free end swings a few pixels. */
+.decor-set__art .ribbon { animation: ribbon-sway var(--rd, 22s) ease-in-out var(--rl, 0s) infinite; }
+@keyframes ribbon-sway {
+  0%, 100% { transform: rotate(-0.5deg) translateY(0); }
+  50%      { transform: rotate(0.5deg) translateY(2px); }
+}
+
+/* ---- 4. Floating petals (intro scene) -------------------------------------- */
+/* Each petal travels a long gentle path, fading in at the start and out at the
+   end of its loop, so the loop restarting is never seen. The picture inside
+   keeps turning over like a petal in the air. */
+.petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--ps) * var(--px));
+  height: calc(var(--ps) * 0.7 * var(--px));
+  opacity: 0;
+  will-change: translate, rotate, opacity;      /* lets the browser move petals on the graphics card */
+  animation: petal-path var(--pd) linear var(--pl) infinite,
+             petal-spin var(--spin) ease-in-out var(--pl) infinite alternate;
+}
+.petal b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center / contain no-repeat;
+  animation: petal-turn var(--turn) ease-in-out infinite alternate;
+}
+@keyframes petal-path {
+  0%   { translate: var(--x0) var(--y0); opacity: 0; }
+  9%   { opacity: var(--po); }
+  50%  { translate: var(--xm) var(--ym); }
+  91%  { opacity: var(--po); }
+  100% { translate: var(--x1) var(--y1); opacity: 0; }
+}
+@keyframes petal-spin {
+  from { rotate: calc(var(--sa) * -1); }
+  to   { rotate: var(--sa); }
+}
+@keyframes petal-turn {
+  from { transform: scale(1, 0.45) skewX(-8deg); }
+  to   { transform: scale(0.8, 1) skewX(8deg); }
+}
+/* Nothing runs in a hidden tab. */
+.decor[data-paused="true"] * { animation-play-state: paused !important; }
+
+/* ---- 5. Envelope ------------------------------------------------------------ */
+/* Hover / keyboard focus: the envelope lifts a hair. */
+.envelope[data-hover] .envelope__art { translate: 0 -1.2%; }
+
+/* Touch or hover: a short wobble of about +/- 2 degrees. */
+.envelope[data-shaking] .envelope__art { animation: envelope-shake var(--duration-envelope-shake) ease-in-out; }
+@keyframes envelope-shake {
+  0%, 100% { rotate: 0deg; }
+  16%      { rotate: -2deg; }
+  38%      { rotate: 2deg; }
+  58%      { rotate: -1.2deg; }
+  78%      { rotate: 0.7deg; }
+}
+
+/* The wax seal: swells a little, the crack shows, the two halves slip apart. */
+.envelope[data-state="cracking"] .envelope__body {
+  animation: envelope-state-crack var(--duration-envelope-crack) ease-in-out both;
+}
+@keyframes envelope-state-crack {
+  0% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.015); filter: brightness(1.08); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.envelope[data-state="cracking"] .envelope__seal-half--left  { animation: seal-left  var(--duration-envelope-crack) cubic-bezier(0.3, 0.1, 0.3, 1) forwards; }
+.envelope[data-state="cracking"] .envelope__seal-half--right { animation: seal-right var(--duration-envelope-crack) cubic-bezier(0.3, 0.1, 0.3, 1) forwards; }
+.envelope[data-state="cracking"] .envelope__crack             { animation: seal-crack var(--duration-envelope-crack) ease-in-out forwards; }
+@keyframes seal-left {
+  0%   { opacity: 1; transform: scale(1); }
+  24%  { opacity: 1; transform: scale(1.07); }
+  46%  { opacity: 1; transform: scale(1.07); }
+  100% { opacity: 0; transform: translate(-2.2%, 3.2%) rotate(-9deg) scale(1); }
+}
+@keyframes seal-right {
+  0%   { opacity: 1; transform: scale(1); }
+  24%  { opacity: 1; transform: scale(1.07); }
+  46%  { opacity: 1; transform: scale(1.07); }
+  100% { opacity: 0; transform: translate(2.2%, 2.4%) rotate(7deg) scale(1); }
+}
+@keyframes seal-crack {
+  0%, 16% { opacity: 0; transform: scale(1); }
+  32%     { opacity: 1; transform: scale(1.07); }
+  46%     { opacity: 1; transform: scale(1.07); }
+  100%    { opacity: 0; transform: scale(1.07); }
+}
+
+/* The flap swings up and over on its top edge. Once it is edge-on (halfway),
+   it moves behind the letter, so the rising letter is never hidden by it. */
+.envelope[data-state="flap-opening"] .envelope__flap {
+  animation: flap-open var(--duration-envelope-flap) cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+}
+@keyframes flap-open {
+  0%   { transform: rotateX(0deg);    z-index: 5; }
+  49%  { z-index: 5; }
+  50%  { z-index: 2; }
+  100% { transform: rotateX(-180deg); z-index: 2; }
+}
+
+/* The letter slides out, then settles a tiny bit lower. */
+.envelope[data-state="letter-rising"] .envelope__letter-sheet {
+  animation: letter-rise var(--duration-envelope-rise) cubic-bezier(0.25, 0.7, 0.3, 1) forwards;
+}
+@keyframes letter-rise {
+  0%   { transform: translateY(29.6%); }
+  80%  { transform: translateY(-1.1%); }
+  100% { transform: translateY(0); }
+}
+
+/* ---- 6. Reduced motion ------------------------------------------------------- */
+/* Decorative loops are not even created (see js/decor.js). Whatever is left is
+   cut to nothing: the envelope simply shows its opened state, scenes change
+   with a quick fade, and the heart is a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .petal { display: none; }
+}

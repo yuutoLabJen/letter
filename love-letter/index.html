@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#241713">
+  <meta name="robots" content="noindex, nofollow">
+  <title>A letter for you</title>
+
+  <!-- Fonts: loaded from Google Fonts for now. To host them yourself, see assets/fonts/README.txt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Mrs+Saint+Delafield&display=swap">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Classic scripts (not modules) so the page also works when opened by
+       double-clicking index.html. "defer" runs them in this order, after
+       the HTML has loaded. config.js must come first, main.js last. -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/scenes.js"></script>
+  <script defer src="js/envelope.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/decor.js"></script>
+  <script defer src="js/discord.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+
+<body data-scene="password" data-envelope-state="closed">
+
+  <noscript>
+    <p class="noscript-message">This letter needs JavaScript to open. Please turn it on and reload the page.</p>
+  </noscript>
+
+  <div class="stage" id="stage">
+
+    <!-- ====================================================================
+         DECOR LAYER — purely decorative, hidden from screen readers.
+         Phase 3 fills these containers with the SVG artwork from Figma.
+         CSS shows or hides each one depending on <body data-scene="...">.
+         ==================================================================== -->
+    <div class="decor" id="decor" aria-hidden="true">
+      <div class="decor__scraps"   id="decor-scraps"></div>   <!-- dark torn paper scraps -->
+      <div class="decor__strings"  id="decor-strings"></div>  <!-- thin red strings -->
+      <div class="decor__ribbons"  id="decor-ribbons"></div>  <!-- wine-coloured ribbons -->
+      <div class="decor__sprigs"   id="decor-sprigs"></div>   <!-- baby's-breath sprigs -->
+      <div class="decor__bouquet"  id="decor-bouquet"></div>  <!-- bouquet (Scene 1 only) -->
+      <div class="decor__petals"   id="decor-petals"></div>   <!-- floating petals -->
+    </div>
+
+    <main class="scenes" id="scenes">
+
+      <!-- ==================================================================
+           SCENE 0 — PASSWORD                         (Figma: D0 / M0)
+           ================================================================== -->
+      <section class="scene scene--password" id="scene-password"
+               data-scene="password" data-scene-number="0"
+               aria-labelledby="password-heading">
+        <div class="paper paper--password">
+          <span class="paper__clip" aria-hidden="true"></span>
+
+          <form class="password-form" id="password-form" novalidate autocomplete="off">
+            <span class="paper__emblem" aria-hidden="true"></span>
+            <p class="kicker" data-text="password.kicker">A letter for you</p>
+            <h1 class="scene__heading" id="password-heading" tabindex="-1"
+                data-text="password.heading">Enter the password to continue</h1>
+
+            <div class="field">
+              <label class="visually-hidden" for="password-input"
+                     data-text="password.label">Password</label>
+              <input class="field__input" id="password-input" name="password"
+                     type="password" required
+                     autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                     aria-describedby="password-error">
+              <button class="field__toggle" id="password-toggle" type="button"
+                      aria-controls="password-input" aria-pressed="false"
+                      aria-label="Show password">
+                <span class="icon icon--eye" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <p class="form-message form-message--error" id="password-error"
+               role="alert" hidden></p>
+
+            <button class="button button--primary button--arrow" id="password-submit" type="submit">
+              <span data-text="password.submit">Continue</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           SCENE 1 — INTRODUCTION                     (Figma: D1 / M1)
+           The bouquet lives in the decor layer; the envelope lives in the
+           shared #envelope-stage further down.
+           ================================================================== -->
+      <section class="scene scene--intro" id="scene-intro"
+               data-scene="intro" data-scene-number="1"
+               aria-labelledby="intro-heading" hidden>
+        <div class="scene__content">
+          <h1 class="scene__heading" id="intro-heading" tabindex="-1"
+              data-text="intro.headline">There&rsquo;s something I&rsquo;d like you to read.</h1>
+          <div class="ornament-divider" aria-hidden="true"></div>
+        </div>
+        <p class="scene__hint" data-text="intro.hint">Tap the envelope to open</p>
+      </section>
+
+      <!-- ==================================================================
+           SCENE 2 — ENVELOPE READY                   (Figma: D2 / M2)
+           ================================================================== -->
+      <section class="scene scene--envelope-ready" id="scene-envelope-ready"
+               data-scene="envelope-ready" data-scene-number="2"
+               aria-labelledby="envelope-ready-heading" hidden>
+        <h1 class="visually-hidden" id="envelope-ready-heading" tabindex="-1">The envelope</h1>
+        <p class="scene__hint" data-text="envelopeReady.hint">Break the seal to open</p>
+      </section>
+
+      <!-- ==================================================================
+           SCENE 3 — ENVELOPE OPENING                 (Figma: D3 / M3)
+           The envelope plays its opening sequence (crack, flap, letter
+           rises). The hint appears once the letter can be clicked.
+           ================================================================== -->
+      <section class="scene scene--envelope-opening" id="scene-envelope-opening"
+               data-scene="envelope-opening" data-scene-number="3"
+               aria-labelledby="envelope-opening-heading" hidden>
+        <h1 class="visually-hidden" id="envelope-opening-heading" tabindex="-1">The envelope is opening</h1>
+        <p class="scene__hint" id="opening-hint" data-text="envelopeOpening.hint" hidden>Tap the letter to read it</p>
+        <p class="visually-hidden" id="envelope-status" role="status"></p>
+      </section>
+
+      <!-- ==================================================================
+           SCENE 4 — LETTER                           (Figma: D4 / M4)
+           The text is filled in from config.js (letter section).
+           ================================================================== -->
+      <section class="scene scene--letter" id="scene-letter"
+               data-scene="letter" data-scene-number="4"
+               aria-labelledby="letter-salutation" hidden>
+        <article class="paper paper--letter" id="letter">
+          <h1 class="letter__salutation" id="letter-salutation" tabindex="-1">Dear [Name],</h1>
+          <div class="letter__body" id="letter-body">
+            <p>[Your confession goes here.]</p>
+          </div>
+          <footer class="letter__closing">
+            <p class="letter__closing-text" id="letter-closing">Sincerely,</p>
+            <p class="letter__signature" id="letter-signature">[Your Name]</p>
+          </footer>
+        </article>
+
+        <button class="button button--chip button--arrow" id="letter-continue" type="button">
+          <span data-text="letter.continue">Continue</span>
+        </button>
+      </section>
+
+      <!-- ==================================================================
+           SCENE 5 — THE QUESTION                     (Figma: D5 / M5)
+           Both answers are always visible and always clickable.
+           ================================================================== -->
+      <section class="scene scene--question" id="scene-question"
+               data-scene="question" data-scene-number="5"
+               aria-labelledby="question-heading" hidden>
+        <div class="paper paper--question">
+          <h1 class="scene__heading" id="question-heading" tabindex="-1"
+              data-text="question.heading">Do I have a chance?</h1>
+          <div class="ornament-divider" aria-hidden="true"></div>
+          <div class="answer-buttons" role="group" aria-labelledby="question-heading">
+            <button class="button button--primary"   id="answer-yes" type="button"
+                    data-answer="yes"><span data-text="question.yes">Yes</span></button>
+            <button class="button button--secondary" id="answer-no"  type="button"
+                    data-answer="no"><span data-text="question.no">No</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           YES BRANCH
+           ================================================================== -->
+
+      <!-- SCENE 6A — LEAVE A NOTE                    (Figma: D6A / M6A) -->
+      <section class="scene scene--yes-note" id="scene-yes-note"
+               data-scene="yes-note" data-scene-number="6a" data-branch="yes"
+               aria-labelledby="yes-note-heading" hidden>
+        <h1 class="scene__heading" id="yes-note-heading" tabindex="-1"
+            data-text="yesNote.heading">Thank you.</h1>
+
+        <form class="note-form" id="note-form" novalidate>
+          <label class="note-form__label" for="note-input">
+            <span data-text="yesNote.prompt">Would you leave a little note for me?</span>
+            <span class="note-form__optional" data-text="yesNote.optional">Optional</span>
+          </label>
+
+          <div class="paper paper--note">
+            <textarea class="note-form__textarea" id="note-input" name="note"
+                      rows="6" aria-describedby="note-counter note-status"></textarea>
+            <p class="note-form__counter" id="note-counter" aria-hidden="true">0 / 500</p>
+          </div>
+
+          <p class="form-message" id="note-status" role="status" aria-live="polite"></p>
+
+          <div class="note-form__actions">
+            <button class="button button--chip button--arrow" id="note-send" type="submit">
+              <span data-text="yesNote.send">Send message</span>
+            </button>
+            <button class="button button--text" id="note-skip" type="button">
+              <span data-text="yesNote.skip">Skip</span>
+            </button>
+            <!-- Only appears if sending failed, so nobody is ever stuck here. -->
+            <button class="button button--text" id="note-continue-anyway" type="button" hidden>
+              <span data-text="yesNote.continueAnyway">Continue without sending</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SCENE 7A — FORMED AND PULSING HEART        (Figma: D7A / M7A) -->
+      <section class="scene scene--yes-heart" id="scene-yes-heart"
+               data-scene="yes-heart" data-scene-number="7a" data-branch="yes"
+               aria-labelledby="yes-heart-heading" hidden>
+        <div class="heart">
+          <canvas class="heart__canvas" id="heart-canvas-yes" data-heart-mode="pulse"
+                  role="img"
+                  aria-label="A heart made of softly glowing particles, gently pulsing"></canvas>
+        </div>
+        <h1 class="scene__heading" id="yes-heart-heading" tabindex="-1"
+            data-text="yesHeart.closing">Thank you for giving me a chance.</h1>
+        <p class="scene__hint" id="yes-delivery-status" role="status"></p>
+      </section>
+
+      <!-- ==================================================================
+           NO BRANCH
+           ================================================================== -->
+
+      <!-- SCENE 6B — RESPECTFUL MESSAGE              (Figma: D6B / M6B) -->
+      <section class="scene scene--no-message" id="scene-no-message"
+               data-scene="no-message" data-scene-number="6b" data-branch="no"
+               aria-labelledby="no-message-heading" hidden>
+        <div class="scene__content">
+          <h1 class="scene__heading" id="no-message-heading" tabindex="-1"
+              data-text="noMessage.heading">Thank you for being honest with me.</h1>
+          <div class="ornament-divider" aria-hidden="true"></div>
+          <p class="scene__text" data-text="noMessage.body">I appreciate you taking the time to read this. Whatever your answer, I&rsquo;m glad I got to share what I feel.</p>
+        </div>
+        <button class="button button--chip button--arrow" id="no-continue" type="button">
+          <span data-text="noMessage.continue">Continue</span>
+        </button>
+      </section>
+
+      <!-- SCENE 7B — BREAKING AND SCATTERING HEART   (Figma: D7B / M7B) -->
+      <section class="scene scene--no-heart" id="scene-no-heart"
+               data-scene="no-heart" data-scene-number="7b" data-branch="no"
+               aria-labelledby="no-heart-heading" hidden>
+        <div class="heart">
+          <canvas class="heart__canvas" id="heart-canvas-no" data-heart-mode="break"
+                  role="img"
+                  aria-label="A heart made of glowing particles that slowly breaks apart and fades away"></canvas>
+        </div>
+        <h1 class="scene__heading" id="no-heart-heading" tabindex="-1"
+            data-text="noHeart.closing">Thank you for reading.</h1>
+      </section>
+
+    </main>
+
+    <!-- ====================================================================
+         SHARED ENVELOPE — used by scenes 1, 2 and 3.
+         It is one object that changes state (closed -> ready -> cracking ->
+         flap-opening -> letter-rising -> open), instead of three copies.
+         The data-part names match the layer names planned in Figma, so
+         Phase 3 and 4 can style and animate each piece separately.
+         ==================================================================== -->
+    <div class="envelope-stage" id="envelope-stage" hidden>
+      <div class="envelope" id="envelope" data-state="closed">
+        <div class="envelope__shadow"  data-part="envelope-shadow"  aria-hidden="true"></div>
+        <div class="envelope__body"    data-part="envelope-body"    aria-hidden="true"></div>
+        <div class="envelope__letter"  data-part="letter">
+          <!-- Clickable only once the letter has risen (state "open"). -->
+          <button class="envelope__letter-button" id="letter-peek" type="button"
+                  aria-label="Read the letter" disabled></button>
+        </div>
+        <div class="envelope__pocket"  data-part="envelope-pocket"  aria-hidden="true"></div>
+        <div class="envelope__flap"    data-part="envelope-flap"    aria-hidden="true"></div>
+        <div class="envelope__seal"    data-part="wax-seal"         aria-hidden="true"></div>
+
+        <!-- Invisible button laid over the closed envelope. -->
+        <button class="envelope__trigger" id="envelope-trigger" type="button"
+                aria-label="Open the envelope"></button>
+      </div>
+    </div>
+
+  </div><!-- /.stage -->
+
+</body>
+</html>

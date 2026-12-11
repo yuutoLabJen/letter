@@ -1,0 +1,758 @@
+/* ==========================================================================
+   style.css — tokens, base rules, shared pieces and the MOBILE layout
+   --------------------------------------------------------------------------
+   Phase 3. The visual design follows the approved Figma frames exactly.
+
+   HOW THE SIZING WORKS (read this first)
+   The Figma frames are 390 px wide (mobile) and 1440 x 900 (desktop). Instead
+   of guessing new sizes, every measurement below is written in "design
+   pixels" and multiplied by --px:
+
+        width: calc(320 * var(--px));      <- 320 px in the Figma frame
+
+   --px is 1px on a screen that matches the Figma frame, and grows or shrinks
+   smoothly on other screens. That keeps every proportion identical to Figma
+   at any size. The desktop version of --px lives in responsive.css.
+
+   This file = mobile layout (390-wide frames M0-M7B).
+   responsive.css = desktop layout (1440 x 900 frames D0-D7B).
+   ========================================================================== */
+
+/* ---------- 1. DESIGN TOKENS (same names and values as the Figma variables) */
+:root {
+  /* colour */
+  --color-coffee-900: #241713;
+  --color-coffee-800: #2f1e19;
+  --color-wine-brown: #4a2925;
+  --color-crimson: #783b3b;
+  --color-dusty-rose: #c99f83;
+  --color-parchment: #e8d3b9;
+  --color-parchment-deep: #d2b795;
+  --color-parchment-light: #f1e2cc;
+  --color-ink: #3a2620;
+  --color-cream: #f0e2ce;
+  --color-cream-muted: #b79f89;
+  --color-heart-core: #e9a58f;
+  --color-heart-glow: #a33b40;
+  --color-error: #c4776b;
+
+  /* type (Google Fonts are linked in index.html; the rest are fallbacks) */
+  --font-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --font-body: "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-script: "Mrs Saint Delafield", "Segoe Script", "Brush Script MT", cursive;
+
+  /* spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  --radius-small: 2px;
+
+  /* motion (JavaScript reads the same numbers from config.js) */
+  --duration-scene: 600ms;
+  --duration-envelope-shake: 450ms;
+  --duration-envelope-crack: 500ms;
+  --duration-envelope-flap: 800ms;
+  --duration-envelope-rise: 900ms;
+  --duration-heart-pulse: 1600ms;
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ONE design pixel (mobile). Grows with the screen width, within limits.
+     Scenes that scroll (password, letter, question, notes) use this. */
+  --px: clamp(0.85px, calc(100vw / 390), 1.3px);
+  --text-floor: 1;            /* minimum text size factor (1 = normal) */
+}
+
+/* ---------- 2. BASE ------------------------------------------------------ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-tap-highlight-color: transparent;   /* no blue flash when tapping on phones */
+  -webkit-text-size-adjust: 100%;
+  background: var(--color-coffee-900);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-coffee-900);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  font-size: calc(18 * var(--px));
+  line-height: 1.5;
+  font-synthesis: none;
+  overflow-x: hidden;
+}
+
+h1, p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+
+/* Keyboard focus: always clearly visible. */
+:focus-visible { outline: 2px solid var(--color-dusty-rose); outline-offset: 3px; }
+.paper :focus-visible { outline-color: var(--color-wine-brown); }
+[tabindex="-1"]:focus { outline: none; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Decorative objects should not get selected by accident
+   (the letter itself stays selectable, so this is NOT set on body). */
+.decor, .envelope, .heart, .ornament-divider, .paper__clip, .paper__emblem {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.noscript-message { padding: var(--space-6); text-align: center; }
+
+/* ---------- 3. STAGE: backgrounds, vignette, layering -------------------- */
+/* Layer order, bottom to top (same order as the Figma frames):
+     coffee background -> .decor (scene background art) -> scene content
+     -> envelope -> vignette -> parchment "chip" buttons                    */
+.stage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* The scene background is one SVG per scene, generated from the exact
+   numbers used in Figma (paper scraps, strings, ribbon, sprigs, petals, dust
+   and the warm light). It stays fixed to the screen while the page scrolls. */
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--color-coffee-900) center / cover no-repeat;
+}
+.decor-set {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.decor-set__bg,
+.decor-set__bouquet,
+.decor-set__art,
+.decor-set__petals,
+.decor-set__top {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+body[data-scene="password"]         .decor { background-image: url("../assets/images/bg-m0.svg"); }
+body[data-scene="intro"]            .decor { background-image: url("../assets/images/bg-m1.svg"); }
+body[data-scene="envelope-ready"]   .decor { background-image: url("../assets/images/bg-m2.svg"); }
+body[data-scene="envelope-opening"] .decor { background-image: url("../assets/images/bg-m3.svg"); }
+body[data-scene="letter"]           .decor { background-image: url("../assets/images/bg-m4.svg"); }
+body[data-scene="question"]         .decor { background-image: url("../assets/images/bg-m5.svg"); }
+body[data-scene="yes-note"]         .decor { background-image: url("../assets/images/bg-m6a.svg"); }
+body[data-scene="yes-heart"]        .decor { background-image: url("../assets/images/bg-m7a.svg"); }
+body[data-scene="no-message"]       .decor { background-image: url("../assets/images/bg-m6b.svg"); }
+body[data-scene="no-heart"]         .decor { background-image: url("../assets/images/bg-m7b.svg"); }
+
+/* Decor sub-layers that sit inside .decor. Most are already part of the
+   background SVG; they stay in the HTML so Phase 4 can animate them. */
+.decor__scraps, .decor__strings, .decor__ribbons, .decor__petals { display: none; }
+.decor__sprigs, .decor__bouquet { position: absolute; display: none; }
+
+/* Scene 1 only: bouquet, with the loose sprig drawn above it */
+body[data-scene="intro"] .decor__sprigs {
+  display: block;
+  inset: 0;
+  background: url("../assets/images/sprig-intro-m.svg") center / cover no-repeat;
+}
+body[data-scene="intro"] .decor__bouquet {
+  display: block;
+  left: calc(50% + (110 - 195) * var(--px));
+  top: calc(50% + (365 - 422) * var(--px));
+  width: calc(520 * 0.6 * var(--px));
+  aspect-ratio: 520 / 700;
+  transform: translate(-50%, -50%) rotate(5deg);
+  background: url("../assets/images/bouquet.svg") center / 100% 100% no-repeat;
+}
+
+/* Cinematic vignette: transparent in the middle, dark coffee at the edges. */
+.stage::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(18, 11, 9, 0) 50%, rgba(18, 11, 9, 0.7) 100%);
+}
+
+/* ---------- 4. SCENES ---------------------------------------------------- */
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(24 * var(--px)) calc(20 * var(--px));
+  text-align: center;
+}
+
+.scene__heading {
+  position: relative;
+  z-index: 6;                 /* text sits above the vignette so it stays crisp */
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--color-cream);
+  text-wrap: balance;
+}
+
+.scene__hint {
+  position: relative;
+  z-index: 6;
+  font-style: italic;
+  font-size: max(calc(15px * var(--text-floor)), calc(17 * var(--px)));
+  line-height: 1.4;
+  color: var(--color-cream-muted);
+}
+
+.scene__text { position: relative; z-index: 6; color: rgba(240, 226, 206, 0.88); text-wrap: pretty; }
+
+/* Soft ornament: a thin line, a small diamond, a thin line. */
+.ornament-divider {
+  --divider-w: calc(170 * var(--px));
+  --divider-line: rgba(201, 159, 131, 0.55);
+  --divider-diamond: rgba(201, 159, 131, 0.8);
+  position: relative;
+  flex: none;
+  width: var(--divider-w);
+  height: calc(14 * var(--px));
+  background:
+    linear-gradient(var(--divider-line), var(--divider-line)) left center / calc(50% - 14 * var(--px)) 1px no-repeat,
+    linear-gradient(var(--divider-line), var(--divider-line)) right center / calc(50% - 14 * var(--px)) 1px no-repeat;
+}
+.ornament-divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(12 * var(--px));
+  height: calc(12 * var(--px));
+  transform: translate(-50%, -50%);
+  background: var(--divider-diamond);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* ---------- 5. PAPER ------------------------------------------------------ */
+/* Torn-edge parchment. The paper shape is an SVG (same shapes as Figma) drawn
+   18 design-px outside the box so the lighter fibre rim and the shadow show. */
+.paper {
+  position: relative;
+  isolation: isolate;
+  color: var(--color-ink);
+  text-align: center;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: calc(-18 * var(--px));
+  z-index: -1;
+  background: var(--paper-art) 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(3 * var(--px)) calc(3.5 * var(--px)) rgba(0, 0, 0, 0.4))
+          drop-shadow(0 calc(14 * var(--px)) calc(22 * var(--px)) rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+.paper--password { --paper-art: url("../assets/images/paper-password-m.svg"); }
+.paper--letter   { --paper-art: url("../assets/images/paper-letter-m.svg"); }
+.paper--question { --paper-art: url("../assets/images/paper-question-m.svg"); }
+.paper--note     { --paper-art: url("../assets/images/paper-note-m.svg"); }
+
+/* ---------- 6. BUTTONS ---------------------------------------------------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--px));
+  min-height: max(44px, calc(52 * var(--px)));
+  padding: 0 calc(24 * var(--px));
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: transparent;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: max(calc(16px * var(--text-floor)), calc(17 * var(--px)));
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+
+/* Wine-brown button on paper (Yes, Continue on the password card) */
+.button--primary {
+  background: var(--color-wine-brown);
+  border-color: rgba(201, 159, 131, 0.4);
+  color: var(--color-cream);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+/* Outlined button on paper (No) — same size as Yes, never hidden */
+.button--secondary {
+  border: 1.25px solid rgba(58, 38, 32, 0.55);
+  color: var(--color-ink);
+}
+/* Parchment "chip" button on the dark background */
+.button--chip {
+  position: relative;
+  z-index: 6;                 /* sits above the vignette, like in Figma */
+  background: var(--color-parchment);
+  color: var(--color-ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+/* Plain underlined text button (Skip) */
+.button--text {
+  min-width: 0;
+  padding: 0 calc(8 * var(--px));
+  color: rgba(240, 226, 206, 0.75);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Small arrow after the label */
+.button--arrow::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 12px;
+  background: url("../assets/images/icon-arrow-dark.svg") center / contain no-repeat;
+}
+.button--primary.button--arrow::after { background-image: url("../assets/images/icon-arrow-light.svg"); }
+
+/* ---------- 7. SCENE 0 — PASSWORD ---------------------------------------- */
+.paper--password {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(320 * var(--px));
+  min-height: calc(400 * var(--px));
+}
+
+.paper__clip {
+  position: absolute;
+  left: calc(35 * var(--px));
+  top: calc(12 * var(--px));
+  width: calc(34 * 0.85 * var(--px));
+  height: calc(82 * 0.85 * var(--px));
+  transform: translate(-50%, -50%) rotate(14deg);
+  background: url("../assets/images/paperclip.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.4));
+  z-index: 2;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14 * var(--px));
+  width: calc(270 * var(--px));
+}
+
+.paper__emblem {
+  width: calc(50 * var(--px));
+  height: calc(54 * var(--px));
+  background: url("../assets/images/sprig-emblem.svg") center / contain no-repeat;
+}
+
+.kicker {
+  font-size: max(calc(11px * var(--text-floor)), calc(12 * var(--px)));
+  font-weight: 500;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: rgba(58, 38, 32, 0.6);
+}
+
+.password-form .scene__heading {
+  color: var(--color-ink);
+  font-weight: 400;
+  font-size: max(calc(22px * var(--text-floor)), calc(26 * var(--px)));
+  line-height: 1.23;
+  letter-spacing: 0.5px;
+  max-width: 11em;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: calc(52 * var(--px));
+  min-height: 48px;
+  padding: 0 calc(6 * var(--px)) 0 calc(16 * var(--px));
+  border: 1px solid rgba(58, 38, 32, 0.45);
+  border-radius: var(--radius-small);
+  background: rgba(246, 234, 214, 0.7);
+  box-shadow: inset 0 2px 4px rgba(58, 38, 32, 0.18);
+}
+.field:focus-within { outline: 2px solid var(--color-wine-brown); outline-offset: 3px; }
+.field__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: max(calc(18px * var(--text-floor)), calc(21 * var(--px)));
+  letter-spacing: 3px;
+}
+.field__toggle {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: url("../assets/images/icon-eye.svg") center / 24px 24px no-repeat;
+}
+
+.form-message { min-height: 1.5em; font-size: max(calc(15px * var(--text-floor)), calc(17 * var(--px))); }
+.form-message--error { color: var(--color-error); }
+.paper .form-message--error { color: #8e3f36; }   /* darker for contrast on parchment */
+
+.password-form .button { width: 100%; }
+
+/* ---------- 8. SCENES 1-3 — INTRO AND ENVELOPE ---------------------------- */
+.scene--intro,
+.scene--envelope-ready,
+.scene--envelope-opening { height: 100dvh; overflow: hidden; }
+
+.scene--intro .scene__content {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: calc(50% + (56 - 422) * var(--px));
+  width: calc(330 * var(--px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14 * var(--px));
+}
+.scene--intro .scene__heading {
+  font-weight: 400;
+  font-size: max(calc(22px * var(--text-floor)), calc(27 * var(--px)));
+  line-height: 1.26;
+  letter-spacing: 0.5px;
+}
+
+.scene--intro .scene__hint,
+.scene--envelope-ready .scene__hint,
+.scene--envelope-opening .scene__hint {
+  position: absolute;
+  left: 50%;
+  width: calc(300 * var(--px));
+  transform: translateX(-50%);
+  color: rgba(240, 226, 206, 0.8);
+}
+.scene--intro            .scene__hint { top: calc(50% + (770 - 422) * var(--px)); }
+.scene--envelope-ready   .scene__hint { top: calc(50% + (600 - 422) * var(--px)); }
+.scene--envelope-opening .scene__hint { top: calc(50% + (610 - 422) * var(--px)); }
+
+/* The shared envelope. It is a fixed full-screen layer; the envelope inside
+   moves and resizes depending on the scene (positions come from Figma). */
+.envelope-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.envelope {
+  --env-w: calc(472 * 0.66 * var(--px));
+  --env-dx: 27;
+  --env-dy: 206;
+  --env-rot: -2.5deg;
+  position: absolute;
+  left: calc(50% + var(--env-dx) * var(--px));
+  top: calc(50% + var(--env-dy) * var(--px));
+  width: var(--env-w);
+  aspect-ratio: 472 / 540;
+  transform: translate(-50%, -50%) rotate(var(--env-rot));
+}
+body[data-scene="intro"] .envelope            { --env-w: calc(472 * 0.66 * var(--px)); --env-dx: 27; --env-dy: 206; --env-rot: -2.5deg; }
+body[data-scene="envelope-ready"] .envelope   { --env-w: calc(472 * 0.78 * var(--px)); --env-dx: 0;  --env-dy: 8;   --env-rot: 2.5deg; }
+body[data-scene="envelope-opening"] .envelope { --env-w: calc(472 * 0.68 * var(--px)); --env-dx: 0;  --env-dy: -12; --env-rot: 0deg; }
+
+/* The envelope drawing changes with its state. Every state is the same size,
+   so Phase 4 can animate between them without anything jumping. */
+.envelope__body {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/images/envelope-closed.svg") center / 100% 100% no-repeat;
+}
+.envelope[data-state="cracking"]      .envelope__body { background-image: url("../assets/images/envelope-crack.svg"); }
+.envelope[data-state="flap-opening"]  .envelope__body { background-image: url("../assets/images/envelope-lift.svg"); }
+.envelope[data-state="letter-rising"] .envelope__body,
+.envelope[data-state="open"]          .envelope__body { background-image: url("../assets/images/envelope-open.svg"); }
+
+/* These parts stay in the HTML so Phase 4 can split the drawing into layers. */
+.envelope__shadow, .envelope__pocket, .envelope__flap, .envelope__seal { display: none; }
+.envelope__letter { position: absolute; inset: 0; }
+
+.envelope__trigger,
+.envelope__letter-button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  border-radius: 4px;
+}
+.envelope__trigger       { inset: 22% 5.5% 25% 5.5%; }      /* covers the sealed envelope */
+.envelope__letter-button { inset: 17.8% 13.6% 31% 13.6%; }  /* covers the risen letter    */
+
+/* ---------- 9. SCENE 4 — LETTER ------------------------------------------ */
+.scene--letter { gap: calc(40 * var(--px)); }
+
+.paper--letter {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(32 * var(--px));
+  width: calc(320 * var(--px));
+  min-height: calc(640 * var(--px));
+  padding: calc(60 * var(--px)) calc(29 * var(--px));
+  text-align: left;
+}
+.letter__salutation {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: max(calc(26px * var(--text-floor)), calc(32 * var(--px)));
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+.letter__body {
+  margin-top: calc(20 * var(--px));
+  font-size: max(calc(16px * var(--text-floor)), calc(17 * var(--px)));
+  line-height: 1.65;
+}
+.letter__body p + p { margin-top: calc(14 * var(--px)); }
+.letter__closing { text-align: right; font-size: max(calc(16px * var(--text-floor)), calc(17 * var(--px))); line-height: 1.65; }
+.letter__signature {
+  font-family: var(--font-script);
+  font-size: max(calc(44px * var(--text-floor)), calc(56 * var(--px)));
+  line-height: 1.25;
+  color: var(--color-crimson);
+}
+
+/* ---------- 10. SCENE 5 — QUESTION --------------------------------------- */
+.paper--question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(22 * var(--px));
+  width: calc(320 * var(--px));
+  min-height: calc(400 * var(--px));
+  padding: calc(20 * var(--px));
+}
+.paper--question .scene__heading {
+  color: var(--color-ink);
+  font-size: max(calc(32px * var(--text-floor)), calc(40 * var(--px)));
+  line-height: 1.15;
+}
+.paper--question .ornament-divider {
+  --divider-w: calc(180 * var(--px));
+  --divider-line: rgba(58, 38, 32, 0.4);
+  --divider-diamond: rgba(58, 38, 32, 0.65);
+}
+.answer-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--px));
+  width: calc(270 * var(--px));
+}
+.answer-buttons .button { width: 100%; min-height: max(48px, calc(56 * var(--px))); }
+
+/* ---------- 11. SCENE 6A — YES: LEAVE A NOTE ----------------------------- */
+.scene--yes-note { justify-content: flex-start; padding-top: calc(70 * var(--px)); }
+.scene--yes-note > .scene__heading {
+  font-weight: 500;
+  font-size: max(calc(36px * var(--text-floor)), calc(44 * var(--px)));
+  line-height: 1.18;
+  width: calc(330 * var(--px));
+}
+.note-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: calc(14 * var(--px));
+}
+.note-form__label {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(8 * var(--px));
+  width: calc(310 * var(--px));
+  font-family: var(--font-display);
+  font-size: max(calc(22px * var(--text-floor)), calc(26 * var(--px)));
+  line-height: 1.23;
+  color: rgba(240, 226, 206, 0.92);
+}
+.note-form__optional {
+  font-family: var(--font-body);
+  font-size: max(calc(11px * var(--text-floor)), calc(12 * var(--px)));
+  font-weight: 500;
+  letter-spacing: 1.8px;
+  color: var(--color-cream-muted);
+}
+.paper--note {
+  width: calc(320 * var(--px));
+  height: calc(250 * var(--px));
+  margin-top: calc(31 * var(--px));
+  padding: calc(23 * var(--px)) calc(29 * var(--px)) calc(50 * var(--px));
+}
+.note-form__textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: max(calc(16px * var(--text-floor)), calc(18 * var(--px)));
+  line-height: calc(34 * var(--px));
+}
+.note-form__textarea::placeholder { color: rgba(58, 38, 32, 0.48); opacity: 1; }
+.paper--note:focus-within { outline: 2px solid var(--color-dusty-rose); outline-offset: 8px; }
+.note-form__counter {
+  position: absolute;
+  right: calc(33 * var(--px));
+  bottom: calc(46 * var(--px));
+  font-size: max(calc(11px * var(--text-floor)), calc(12 * var(--px)));
+  font-weight: 500;
+  letter-spacing: 1.8px;
+  color: rgba(58, 38, 32, 0.5);
+}
+.note-form .form-message { margin-top: calc(8 * var(--px)); width: calc(310 * var(--px)); text-align: center; }
+.note-form__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(16 * var(--px));
+  margin-top: calc(11 * var(--px));
+}
+.note-form__actions .button--chip { width: calc(300 * var(--px)); min-height: max(48px, calc(54 * var(--px))); }
+
+/* ---------- 12. SCENES 7A / 7B — HEART SPACE ----------------------------- */
+.scene--yes-heart,
+.scene--no-heart { height: 100dvh; overflow: hidden; }
+
+.heart {
+  --heart-scale: 4.4;
+  position: absolute;
+  left: 50%;
+  top: calc(50% + (310 - 422) * var(--px));
+  width: calc(80 * var(--heart-scale) * var(--px));
+  aspect-ratio: 80 / 68;
+  transform: translate(-50%, -50%);
+  isolation: isolate;
+  pointer-events: none;
+}
+/* Soft crimson glow behind the particles (kept restrained: muted, not neon) */
+.heart::before,
+.heart::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+}
+.heart::before {
+  width: 50%; height: 50%;
+  background: rgba(163, 59, 64, 0.2);
+  filter: blur(calc(3.5 * var(--heart-scale) * var(--px)));
+}
+.heart::after {
+  width: 30%; height: 29.4%;
+  background: rgba(194, 73, 79, 0.11);
+  filter: blur(calc(1.8 * var(--heart-scale) * var(--px)));
+}
+.heart__canvas { display: block; width: 100%; height: 100%; }
+
+/* PHASE 3 PLACEHOLDER: a still picture of the heart so this space can be
+   reviewed. It is NOT the particle system. Phase 4 deletes these two rules
+   and the live <canvas> animation takes over. */
+#heart-canvas-yes { background: url("../assets/images/heart-yes-m.svg") center / 100% 100% no-repeat; }
+#heart-canvas-no  { background: url("../assets/images/heart-no-m.svg")  center / 100% 100% no-repeat; }
+.heart--live .heart__canvas {
+  background-image: none !important;
+}
+
+.scene--yes-heart .scene__heading,
+.scene--no-heart  .scene__heading,
+.scene--yes-heart .scene__hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 500;
+}
+.scene--yes-heart .scene__heading { top: calc(50% + (520 - 422) * var(--px)); width: calc(340 * var(--px)); font-size: max(calc(26px * var(--text-floor)), calc(32 * var(--px))); line-height: 1.25; }
+.scene--yes-heart .scene__hint    { top: calc(50% + (612 - 422) * var(--px)); width: calc(300 * var(--px)); font-weight: 400; }
+.scene--no-heart  .scene__heading { top: calc(50% + (540 - 422) * var(--px)); width: calc(340 * var(--px)); font-size: max(calc(26px * var(--text-floor)), calc(32 * var(--px))); line-height: 1.25; }
+
+/* ---------- 13. SCENE 6B — NO: MESSAGE ----------------------------------- */
+.scene--no-message { justify-content: flex-start; padding-top: calc(230 * var(--px)); }
+.scene--no-message .scene__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(320 * var(--px));
+}
+.scene--no-message .scene__heading { font-size: max(calc(28px * var(--text-floor)), calc(34 * var(--px))); line-height: 1.24; }
+.scene--no-message .ornament-divider { margin-top: calc(18 * var(--px)); --divider-line: rgba(201, 159, 131, 0.5); --divider-diamond: rgba(201, 159, 131, 0.75); }
+.scene--no-message .scene__text {
+  width: calc(300 * var(--px));
+  margin-top: calc(22 * var(--px));
+  font-size: max(calc(16px * var(--text-floor)), calc(19 * var(--px)));
+  line-height: 1.58;
+}
+.scene--no-message .button { width: calc(200 * var(--px)); margin-top: calc(36 * var(--px)); min-height: max(48px, calc(52 * var(--px))); }
+
+/* ---------- 14. FIXED-COMPOSITION SCENES ON SHORT SCREENS ----------------- */
+/* Intro, envelope and heart scenes are single fixed pictures (they do not
+   scroll), so on the phone layout their whole 390 x 844 frame must fit the
+   screen height as well as the width. */
+@media not all and (min-width: 56.25em) and (min-height: 35em) {
+  body[data-scene="intro"],
+  body[data-scene="envelope-ready"],
+  body[data-scene="envelope-opening"],
+  body[data-scene="yes-heart"],
+  body[data-scene="no-heart"] {
+    --px: clamp(0.45px, min(calc(100vw / 390), calc(100dvh / 844)), 1.3px);
+  }
+}
+/* On a phone held sideways that frame becomes small, so the minimum text
+   sizes are relaxed for these scenes only. Phones are nicest held upright. */
+@media (max-height: 34.99em) {
+  body[data-scene="intro"],
+  body[data-scene="envelope-ready"],
+  body[data-scene="envelope-opening"],
+  body[data-scene="yes-heart"],
+  body[data-scene="no-heart"] { --text-floor: 0.62; }
+}

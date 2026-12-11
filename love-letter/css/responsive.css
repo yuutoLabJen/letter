@@ -1,0 +1,170 @@
+/* ==========================================================================
+   responsive.css — the DESKTOP layout (Figma frames D0-D7B, 1440 x 900)
+   --------------------------------------------------------------------------
+   style.css describes the phone layout. From 900px wide (and at least 560px
+   tall) this file switches to the desktop composition. Both use the same
+   idea: every size is written in "design pixels" times --px (see style.css),
+   so the desktop scenes keep the Figma proportions on any laptop or monitor.
+   Phones and tablets held upright keep the mobile layout.
+   ========================================================================== */
+
+@media (min-width: 56.25em) and (min-height: 35em) {
+
+  /* One design pixel on desktop: fits the 1440 x 900 frame inside the window. */
+  :root { --px: max(0.62px, min(calc(100vw / 1440), calc(100dvh / 900), 1.6px)); }
+
+  /* ---- Scene backgrounds (desktop artwork) ----------------------------- */
+  body[data-scene="password"]         .decor { background-image: url("../assets/images/bg-d0.svg"); }
+  body[data-scene="intro"]            .decor { background-image: url("../assets/images/bg-d1.svg"); }
+  body[data-scene="envelope-ready"]   .decor { background-image: url("../assets/images/bg-d2.svg"); }
+  body[data-scene="envelope-opening"] .decor { background-image: url("../assets/images/bg-d3.svg"); }
+  body[data-scene="letter"]           .decor { background-image: url("../assets/images/bg-d4.svg"); }
+  body[data-scene="question"]         .decor { background-image: url("../assets/images/bg-d5.svg"); }
+  body[data-scene="yes-note"]         .decor { background-image: url("../assets/images/bg-d6a.svg"); }
+  body[data-scene="yes-heart"]        .decor { background-image: url("../assets/images/bg-d7a.svg"); }
+  body[data-scene="no-message"]       .decor { background-image: url("../assets/images/bg-d6b.svg"); }
+  body[data-scene="no-heart"]         .decor { background-image: url("../assets/images/bg-d7b.svg"); }
+
+  body[data-scene="intro"] .decor__sprigs { background-image: url("../assets/images/sprig-intro-d.svg"); }
+  body[data-scene="intro"] .decor__bouquet {
+    left: calc(50% + (370 - 720) * var(--px));
+    top: calc(50% + (470 - 450) * var(--px));
+    width: calc(520 * 0.95 * var(--px));
+    transform: translate(-50%, -50%) rotate(3deg);
+  }
+
+  /* ---- Shared pieces ---------------------------------------------------- */
+  .paper--password { --paper-art: url("../assets/images/paper-password-d.svg"); }
+  .paper--letter   { --paper-art: url("../assets/images/paper-letter-d.svg"); }
+  .paper--question { --paper-art: url("../assets/images/paper-question-d.svg"); }
+  .paper--note     { --paper-art: url("../assets/images/paper-note-d.svg"); }
+
+  .ornament-divider { --divider-w: calc(220 * var(--px)); }
+  .button { min-height: max(44px, calc(48 * var(--px))); }
+  .scene__hint { font-size: max(calc(16px * var(--text-floor)), calc(18 * var(--px))); }
+
+  /* ---- Scene 0: password ------------------------------------------------ */
+  .paper--password { width: calc(560 * var(--px)); min-height: calc(430 * var(--px)); }
+  .paper__clip {
+    left: calc(60 * var(--px));
+    top: calc(1 * var(--px));
+    width: calc(34 * var(--px));
+    height: calc(82 * var(--px));
+  }
+  .password-form { width: calc(440 * var(--px)); gap: calc(18 * var(--px)); }
+  .paper__emblem { width: calc(60 * var(--px)); height: calc(64 * var(--px)); }
+  .password-form .scene__heading { font-size: max(calc(24px * var(--text-floor)), calc(30 * var(--px))); line-height: 1.267; max-width: 11em; }
+  .field { width: calc(360 * var(--px)); height: calc(54 * var(--px)); padding-left: calc(18 * var(--px)); }
+  .field__input { font-size: max(calc(18px * var(--text-floor)), calc(22 * var(--px))); }
+  .password-form .button { width: calc(200 * var(--px)); min-height: max(44px, calc(48 * var(--px))); }
+
+  /* ---- Scenes 1-3: intro and envelope ------------------------------------ */
+  .scene--intro .scene__content {
+    left: calc(50% + (985 - 720) * var(--px));
+    top: calc(50% + (195 - 450) * var(--px));
+    width: calc(480 * var(--px));
+    gap: calc(22 * var(--px));
+  }
+  .scene--intro .scene__heading { font-size: max(calc(28px * var(--text-floor)), calc(36 * var(--px))); line-height: 1.278; }
+
+  .scene--intro .scene__hint { left: calc(50% + (985 - 720) * var(--px)); top: calc(50% + (745 - 450) * var(--px)); width: calc(360 * var(--px)); }
+  .scene--envelope-ready   .scene__hint { top: calc(50% + (770 - 450) * var(--px)); width: calc(360 * var(--px)); }
+  .scene--envelope-opening .scene__hint { top: calc(50% + (790 - 450) * var(--px)); width: calc(360 * var(--px)); }
+
+  body[data-scene="intro"] .envelope            { --env-w: calc(472 * 0.95 * var(--px)); --env-dx: 265; --env-dy: 105; --env-rot: -2.5deg; }
+  body[data-scene="envelope-ready"] .envelope   { --env-w: calc(472 * 1.4 * var(--px));  --env-dx: 0;   --env-dy: 5;   --env-rot: 2.5deg; }
+  body[data-scene="envelope-opening"] .envelope { --env-w: calc(472 * 1.1 * var(--px));  --env-dx: 0;   --env-dy: -20; --env-rot: 0deg; }
+
+  /* Little "shake" marks beside the envelope on the intro scene */
+  body[data-scene="intro"] .envelope::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(560 * var(--px));
+    height: calc(90 * var(--px));
+    transform: translate(-50%, -50%) rotate(2.5deg);
+    background: url("../assets/images/shake-arcs.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  /* Thin ring that marks the seal on "envelope ready" */
+  body[data-scene="envelope-ready"] .envelope::after {
+    content: "";
+    position: absolute;
+    left: calc(50% + 8 * var(--px));
+    top: calc(50% + 44 * var(--px));
+    width: calc(108 * var(--px));
+    height: calc(108 * var(--px));
+    border: 1.2px solid rgba(201, 159, 131, 0.55);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* ---- Scene 4: letter ---------------------------------------------------- */
+  .scene--letter { gap: calc(35 * var(--px)); }
+  .paper--letter {
+    gap: calc(32 * var(--px));
+    width: calc(640 * var(--px));
+    min-height: calc(690 * var(--px));
+    padding: calc(52 * var(--px)) calc(60 * var(--px));
+  }
+  .letter__salutation { font-size: max(calc(30px * var(--text-floor)), calc(40 * var(--px))); line-height: 1.2; }
+  .letter__body { margin-top: calc(24 * var(--px)); font-size: max(calc(17px * var(--text-floor)), calc(20 * var(--px))); line-height: 1.6; }
+  .letter__body p + p { margin-top: calc(14 * var(--px)); }
+  .letter__closing { font-size: max(calc(17px * var(--text-floor)), calc(20 * var(--px))); line-height: 1.45; }
+  .letter__signature { font-size: max(calc(52px * var(--text-floor)), calc(72 * var(--px))); line-height: 1.05; }
+  /* Continue button lines up with the paper's right edge (as in Figma) */
+  #letter-continue { position: relative; left: calc((640 - 190) / 2 * var(--px)); width: calc(190 * var(--px)); }
+
+  /* ---- Scene 5: question --------------------------------------------------- */
+  .paper--question { gap: calc(26 * var(--px)); width: calc(660 * var(--px)); min-height: calc(380 * var(--px)); }
+  .paper--question .scene__heading { font-size: max(calc(36px * var(--text-floor)), calc(52 * var(--px))); line-height: 1.154; }
+  .paper--question .ornament-divider { --divider-w: calc(240 * var(--px)); }
+  .answer-buttons { flex-direction: row; justify-content: center; gap: calc(24 * var(--px)); width: auto; }
+  .answer-buttons .button { width: calc(170 * var(--px)); min-height: max(48px, calc(56 * var(--px))); }
+
+  /* ---- Scene 6A: YES, leave a note ---------------------------------------- */
+  .scene--yes-note { padding-top: calc(92 * var(--px)); }
+  .scene--yes-note > .scene__heading { font-size: max(calc(40px * var(--text-floor)), calc(60 * var(--px))); line-height: 1.133; width: calc(800 * var(--px)); max-width: 100%; }
+  .note-form { margin-top: calc(16 * var(--px)); }
+  .note-form__label { width: calc(800 * var(--px)); max-width: 100%; gap: calc(10 * var(--px)); font-size: max(calc(24px * var(--text-floor)), calc(32 * var(--px))); line-height: 1.25; }
+  .paper--note { width: calc(660 * var(--px)); height: calc(270 * var(--px)); margin-top: calc(73 * var(--px)); padding: calc(26 * var(--px)) calc(60 * var(--px)) calc(52 * var(--px)) calc(40 * var(--px)); }
+  .note-form__textarea { font-size: max(calc(17px * var(--text-floor)), calc(22 * var(--px))); line-height: calc(38 * var(--px)); }
+  .note-form__counter { right: calc(48 * var(--px)); bottom: calc(46 * var(--px)); }
+  .note-form .form-message { width: calc(660 * var(--px)); margin-top: calc(12 * var(--px)); }
+  .note-form__actions { flex-direction: row; justify-content: center; gap: calc(28 * var(--px)); margin-top: calc(29 * var(--px)); }
+  .note-form__actions .button--chip { width: calc(230 * var(--px)); min-height: max(48px, calc(54 * var(--px))); }
+
+  /* ---- Scenes 7A / 7B: heart ---------------------------------------------- */
+  .heart { --heart-scale: 11.5; top: calc(50% + (360 - 450) * var(--px)); }
+  #heart-canvas-yes { background-image: url("../assets/images/heart-yes-d.svg"); }
+  #heart-canvas-no  { background-image: url("../assets/images/heart-no-d.svg"); }
+  .scene--yes-heart .scene__heading { top: calc(50% + (665 - 450) * var(--px)); width: calc(900 * var(--px)); font-size: max(calc(30px * var(--text-floor)), calc(44 * var(--px))); line-height: 1.18; }
+  .scene--yes-heart .scene__hint    { top: calc(50% + (735 - 450) * var(--px)); width: calc(600 * var(--px)); }
+  .scene--no-heart  .scene__heading { top: calc(50% + (690 - 450) * var(--px)); width: calc(900 * var(--px)); font-size: max(calc(30px * var(--text-floor)), calc(42 * var(--px))); line-height: 1.19; }
+
+  /* ---- Scene 6B: NO, message ---------------------------------------------- */
+  .scene--no-message { padding-top: calc(300 * var(--px)); }
+  .scene--no-message .scene__content { width: calc(900 * var(--px)); max-width: 100%; }
+  .scene--no-message .scene__heading { font-size: max(calc(32px * var(--text-floor)), calc(48 * var(--px))); line-height: 1.208; }
+  .scene--no-message .ornament-divider { --divider-w: calc(240 * var(--px)); margin-top: calc(37 * var(--px)); }
+  .scene--no-message .scene__text { width: calc(600 * var(--px)); margin-top: calc(26 * var(--px)); font-size: max(calc(17px * var(--text-floor)), calc(22 * var(--px))); line-height: 1.636; }
+  .scene--no-message .button { width: calc(190 * var(--px)); margin-top: calc(113 * var(--px)); min-height: max(48px, calc(52 * var(--px))); }
+}
+
+/* Mobile ring that marks the seal on "envelope ready" (phone layout) */
+@media not all and (min-width: 56.25em) and (min-height: 35em) {
+  body[data-scene="envelope-ready"] .envelope::after {
+    content: "";
+    position: absolute;
+    left: calc(50% + 4 * var(--px));
+    top: calc(50% + 26 * var(--px));
+    width: calc(70 * var(--px));
+    height: calc(70 * var(--px));
+    border: 1.2px solid rgba(201, 159, 131, 0.55);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+}
